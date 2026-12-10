@@ -93,3 +93,23 @@ RUN curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-$(uname -m).zip" -
 # Salesforce CLI (sf), used by salesforce-metadata.
 RUN npm install -g @salesforce/cli \
  && npm cache clean --force
+
+# Java runtime for Salesforce Code Analyzer (PMD and CPD need Java 11 or later; Ubuntu 26.04's
+# default-jre-headless is OpenJDK 25). salesforce-metadata's pr-validate.yml analyze job (MILLIT-1042)
+# needs it to scan Apex.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends default-jre-headless \
+ && rm -rf /var/lib/apt/lists/*
+
+# actionlint is not in Ubuntu's archive. Pinned release, checked against the sha256 from the
+# release's actionlint_<version>_checksums.txt before it is unpacked.
+ARG ACTIONLINT_VERSION=1.7.12
+RUN case "$(uname -m)" in \
+      x86_64)  arch=amd64; sum=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 ;; \
+      aarch64) arch=arm64; sum=325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6 ;; \
+      *) echo "no actionlint checksum for $(uname -m)" >&2; exit 1 ;; \
+    esac \
+ && curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${arch}.tar.gz" -o /tmp/actionlint.tar.gz \
+ && echo "${sum}  /tmp/actionlint.tar.gz" | sha256sum -c - \
+ && tar -xzf /tmp/actionlint.tar.gz -C /usr/local/bin actionlint \
+ && rm /tmp/actionlint.tar.gz

@@ -64,6 +64,8 @@ jobs:
             aws --version
             gh --version | head -1
             sf --version
+            java -version
+            actionlint -version | head -1
             docker --version
           '
 
