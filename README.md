@@ -31,6 +31,8 @@ Ubuntu 26.04 (the runner VMs' release, so cached tools work in both) plus:
 | AWS CLI v2 | AWS installer |
 | GitHub CLI (`gh`) | GitHub apt repo |
 | Salesforce CLI (`sf`) | npm |
+| Java runtime (`default-jre-headless`, OpenJDK 25) | Ubuntu; for Salesforce Code Analyzer (PMD, CPD) |
+| actionlint 1.7.12 | GitHub release, sha256 pinned per architecture |
 | Docker CLI + buildx | Docker apt repo (talks to the runner VM's Docker; see below) |
 
 `actions/setup-python`, `actions/setup-node` and `hashicorp/setup-terraform` still work inside it, if a job needs a different version.
