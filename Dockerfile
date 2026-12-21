@@ -113,3 +113,9 @@ RUN case "$(uname -m)" in \
  && echo "${sum}  /tmp/actionlint.tar.gz" | sha256sum -c - \
  && tar -xzf /tmp/actionlint.tar.gz -C /usr/local/bin actionlint \
  && rm /tmp/actionlint.tar.gz
+
+# Keep the lockfile in the image so trusted jobs can compare both inputs before
+# linking plugins into their own HOME. No install scripts or global sf state.
+COPY salesforce-validation/package.json salesforce-validation/package-lock.json /opt/mi-sf-validation/
+RUN npm ci --prefix /opt/mi-sf-validation --ignore-scripts --no-audit --no-fund \
+ && npm cache clean --force
