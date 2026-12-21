@@ -69,6 +69,21 @@ jobs:
             docker --version
           '
 
+      - name: Verify the pinned Salesforce validation plugins with a clean job HOME
+        run: |
+          docker run --rm -e HOME=/github/home -e SF_DISABLE_TELEMETRY=true ci-base:test bash -euo pipefail -c '
+            mkdir -p "$HOME"
+            cd /opt/mi-sf-validation
+            for plugin in sfdx-git-delta @salesforce/plugin-code-analyzer; do
+              expected=$(jq -er --arg key "$plugin" ".dependencies[\$key]" package.json)
+              test "$(jq -er .version "node_modules/$plugin/package.json")" = "$expected"
+            done
+            sf plugins link "$PWD/node_modules/sfdx-git-delta"
+            sf plugins link "$PWD/node_modules/@salesforce/plugin-code-analyzer"
+            sf sgd source delta --help >/dev/null
+            sf code-analyzer run --help >/dev/null
+          '
+
       # Jobs get HOME=/github/home, a folder the runner's (non-root) user
       # owns. Pip must keep its cache instead of warning that it's disabled.
       - name: Smoke-test pip with the runner's HOME

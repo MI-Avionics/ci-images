@@ -31,6 +31,7 @@ Ubuntu 26.04 (the runner VMs' release, so cached tools work in both) plus:
 | AWS CLI v2 | AWS installer |
 | GitHub CLI (`gh`) | GitHub apt repo |
 | Salesforce CLI (`sf`) | npm |
+| Salesforce validation plugins | Pinned `sfdx-git-delta` and Code Analyzer under `/opt/mi-sf-validation`, linked only by jobs that need them |
 | Java runtime (`default-jre-headless`, OpenJDK 25) | Ubuntu; for Salesforce Code Analyzer (PMD, CPD) |
 | actionlint 1.7.12 | GitHub release, sha256 pinned per architecture |
 | Docker CLI + buildx | Docker apt repo (talks to the runner VM's Docker; see below) |
@@ -57,3 +58,8 @@ Untrusted code (fork PRs, outside contributors, unreviewed third-party code) nee
 
 1. Edit the `Dockerfile`, add the tool's version check to the smoke test in `.github/workflows/build.yml`, and open a pull request. The workflow builds and smoke-tests it.
 2. Once it's merged, set `github_runner_ci_base_ref` in the Ansible repo's `roles/github_runner/defaults/main.yml` to the new commit and run the runner play (`--tags github_runner`). Each runner VM then rebuilds ci-base before its next job.
+
+
+## Updating the Salesforce validation tools
+
+Copy both package manifests from the reviewed `salesforce-metadata/.github/validate/` directory into `salesforce-validation/` together. The Docker build reinstalls that layer when either file changes. Its smoke test checks versions and command discovery under a fresh job HOME. The Salesforce workflow compares both manifests against trusted main before use. Older images can continue validating while the image pin rolls out. Runner build contexts must include this directory alongside the Dockerfile.

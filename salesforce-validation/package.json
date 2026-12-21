@@ -1,0 +1,9 @@
+{
+  "name": "pr-validate-tools",
+  "private": true,
+  "description": "Pinned tools for .github/workflows/pr-validate.yml. Installed with npm ci --ignore-scripts.",
+  "dependencies": {
+    "@salesforce/plugin-code-analyzer": "5.17.0",
+    "sfdx-git-delta": "6.45.1"
+  }
+}
